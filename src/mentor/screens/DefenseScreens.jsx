@@ -21,7 +21,11 @@ function defHand(lines){
   return h;
 }
 
-function topicOf(defTid){ return DEFENSE_TOPICS.find(t => t.id === defTid) || DEFENSE_TOPICS[0]; }
+function topicOf(defTid){
+  if (typeof defTid === "string" && defTid.startsWith("ch:")) return { id: defTid, name: defTid.slice(3), icon: "📋", summary: DEFENSE_TOPICS.filter(t => t.chapter === defTid.slice(3)).flatMap(t => t.summary) };
+  return DEFENSE_TOPICS.find(t => t.id === defTid) || DEFENSE_TOPICS[0];
+}
+const inTopic = (x, tid) => !tid || (typeof tid === "string" && tid.startsWith("ch:") ? (DEFENSE_TOPICS.find(t => t.id === x.topic) || {}).chapter === tid.slice(3) : x.topic === tid);
 
 // Defense auctions are stored as explicit [seat, bid, note?] calls (seats grounded
 // in the source string plus clockwise rotation; no calls invented). Rendered with
@@ -63,20 +67,71 @@ function DefAuction({auction}){
 }
 
 function stat(stats, tid) {
-  const qs = tid ? DEFENSE_QUESTIONS.filter(x => x.topic === tid) : DEFENSE_QUESTIONS;
+  const qs = DEFENSE_QUESTIONS.filter(x => inTopic(x, tid));
   const done = qs.filter(x => stats.answered[x.id]).length;
   const ok = qs.filter(x => stats.answered[x.id] && stats.answered[x.id].correct).length;
   return { done, ok, wrong: done - ok, total: qs.length };
 }
 
 export function DefenseHomeScreen({ c }) {
-  const { stats, setScreen, startDefense, setDefTid } = c;
+  const { stats, setScreen, startDefense, setDefTid, setDefChap } = c;
   const all = stat(stats, null);
   return (
     <>
       <div className="header"><div className="navbar"><span className="back" onClick={() => setScreen("home")}>→</span><h1>תירגול הגנה</h1></div></div>
       <div className="content">
-        {DEFENSE_TOPICS.map(t => {
+        {(() => {
+          const rowFor = (t, nested) => {
+            const s = stat(stats, t.id);
+            const p = s.total ? Math.round(100 * s.done / s.total) : 0;
+            const openSummary = () => { setDefTid(t.id); setScreen("def-sum"); };
+            return (
+              <div key={t.id} className={nested ? "topicrow trow subtopic-row" : "topicrow trow"} onClick={e => { e.stopPropagation(); if (s.total) startDefense(t.id); else openSummary(); }}>
+                <span className="em">{t.icon}</span>
+                <span className="name">{t.name}</span>
+                <span className="tsub">{s.total} שאלות</span>
+                <button className="tsum" onClick={e => { e.stopPropagation(); openSummary(); }}>תקציר</button>
+                <span className="pct">{p}%</span>
+                <div className="tmeter"><SegBar ok={s.ok} bad={s.wrong} total={s.total}/><span className="cnt">{s.ok} נכון · {s.wrong} לא נכון</span></div>
+              </div>
+            );
+          };
+          const out = []; const doneCh = {};
+          DEFENSE_TOPICS.forEach(t => {
+            if (!t.chapter) { out.push(rowFor(t, false)); return; }
+            if (doneCh[t.chapter]) return;
+            doneCh[t.chapter] = true;
+            const cid = "ch:" + t.chapter; const cs = stat(stats, cid); const cp = cs.total ? Math.round(100 * cs.done / cs.total) : 0;
+            out.push(
+              <div key={cid} className="topicrow trow" onClick={() => { setDefChap(t.chapter); setScreen("def-chap"); }}>
+                <span className="em">📋</span>
+                <span className="name">{t.chapter}</span>
+                <span className="tsub">{cs.total} שאלות</span>
+                <span className="pct">{cp}%</span>
+                <div className="tmeter"><SegBar ok={cs.ok} bad={cs.wrong} total={cs.total}/><span className="cnt">{cs.ok} נכון · {cs.wrong} לא נכון</span></div>
+              </div>
+            );
+          });
+          return out;
+        })()}
+        <div className="topicrow" onClick={() => startDefense(null)}>
+          <span className="em">🃏</span>
+          <span className="name">כל שאלות ההגנה, בסדר אקראי<small className="tsub">{Math.min(10, all.total)} מתוך {all.total} שאלות</small></span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function DefenseChapterScreen({ c }) {
+  const { stats, setScreen, startDefense, setDefTid, defChap } = c;
+  const topics = DEFENSE_TOPICS.filter(t => t.chapter === defChap);
+  const cid = "ch:" + defChap; const cs = stat(stats, cid);
+  return (
+    <>
+      <div className="header"><div className="navbar"><span className="back" onClick={() => setScreen("defense")}>→</span><h1>{defChap}</h1></div></div>
+      <div className="content">
+        {topics.map(t => {
           const s = stat(stats, t.id);
           const p = s.total ? Math.round(100 * s.done / s.total) : 0;
           const openSummary = () => { setDefTid(t.id); setScreen("def-sum"); };
@@ -91,9 +146,9 @@ export function DefenseHomeScreen({ c }) {
             </div>
           );
         })}
-        <div className="topicrow" onClick={() => startDefense(null)}>
+        <div className="topicrow" onClick={() => startDefense(cid)}>
           <span className="em">🃏</span>
-          <span className="name">כל שאלות ההגנה, בסדר אקראי<small className="tsub">{Math.min(10, all.total)} מתוך {all.total} שאלות</small></span>
+          <span className="name">כל שאלות {defChap}<small className="tsub">{Math.min(10, cs.total)} מתוך {cs.total} שאלות</small></span>
         </div>
       </div>
     </>
@@ -108,7 +163,7 @@ export function DefenseSummaryScreen({ c }) {
     <>
       <div className="header"><div className="navbar"><span className="back" onClick={() => setScreen("defense")}>→</span><h1>סיכום נושא</h1></div></div>
       <div className="content">
-        <div className="card"><h2>{t.icon} {t.name}</h2>
+        <div className="card">{t.chapter && <div className="tchap-sm">{t.chapter}</div>}<h2>{t.icon} {t.name}</h2>
           {t.summary.map(([h, txt], i) => (
             <div className="sumitem" key={i}><div className="sumh">{h}</div>{txt ? <div className="expl">{txt}</div> : null}</div>
           ))}
@@ -139,8 +194,9 @@ export function DefenseQuestionScreen({ c }) {
         <div>{defOptions.map(o => (
           <button key={o} className={"choicebtn" + (defSel === o ? " sel" : "")} onClick={() => setDefSel(o)}><TokenText t={o}/></button>
         ))}</div>
+        {q.distractors === "suggested" && <div className="scopenote">אפשרויות הבחירה השגויות הן הצעה של אינסטינקט.</div>}
         <div className="selbar">
-          <span>בחרת: {defSel || "-"}</span>
+          <span>בחרת: {defSel ? <TokenText t={defSel}/> : "-"}</span>
           <button className={"check" + (defSel ? "" : " disabled")} onClick={checkDefense}>בדיקה ✓</button>
         </div>
       </div>
@@ -157,10 +213,10 @@ export function DefenseFeedbackScreen({ c }) {
       <div className="content scroll">
         <div className={defFb.ok ? "banner-ok" : "banner-bad"}>{defFb.ok ? "נכון! ✔" : "לא נכון ✖"}</div>
         <div className="card">
-          <div className="ansrow"><span>התשובה שלך:</span> {defFb.sel}</div>
-          {!defFb.ok && <div className="ansrow"><span>התשובה הנכונה:</span> {q.answer}</div>}
+          <div className="ansrow"><span>התשובה שלך:</span> <TokenText t={defFb.sel}/></div>
+          {!defFb.ok && <div className="ansrow"><span>התשובה הנכונה:</span> <TokenText t={q.answer}/></div>}
           <h2>הסבר</h2>
-          <div className="expl">{q.answer} · {q.expl}</div>
+          <div className="expl"><TokenText t={q.answer}/> · <TokenText t={q.expl}/></div>
         </div>
         {defPos + 1 >= defOrder.length ? (
           <>

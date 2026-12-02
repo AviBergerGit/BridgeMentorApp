@@ -290,9 +290,113 @@ button.bar-row:focus-visible { outline:3px solid #398cbd; outline-offset:2px; }
 
 .def-context{color:#33414a;font-size:17px;font-weight:400;line-height:1.5;}
 .defense-diagram .played{margin:2px 0;flex-shrink:0;}
+/* Plain top/bottom layout (no seat assignment): played cards still show beside the table. */
+.defense-diagram .plain-trick{display:flex;align-items:center;justify-content:center;gap:12px;}
+.defense-diagram .plain-trick .table-square{margin:10px 0;}
 /* Played cards on the table use the same card size as the hands (Avi 18/11). */
 .defense-diagram .played-chip{display:inline-block;direction:ltr;border:1.5px solid #b9c6cc;border-radius:6px;background:#fff;padding:2px 5px;font-weight:700;font-size:24px;line-height:1.3;box-shadow:0 1px 2px rgba(0,0,0,.12);}
 .defense-diagram .played-chip .suit{font-size:26px;margin-right:2px;}
 /* A card the question says was played without naming it: dashed, neutral, no rank. */
 .defense-diagram .played-chip.generic{direction:rtl;border-style:dashed;border-color:#93a3ab;background:#eef2f4;color:#51636c;font-weight:600;font-size:13px;font-style:italic;box-shadow:none;}
 .defense-diagram .played-chip.generic .suit{font-style:normal;margin-left:3px;margin-right:0;}
+
+/* Keep a six-card side suit on one line without reducing card font size. */
+@media(max-width:480px){
+.defense-diagram.compact-holding .hand{word-spacing:-2px;letter-spacing:0;}
+.defense-diagram.compact-holding .hand .suit{width:23px;}
+.defense-diagram.compact-holding{position:relative;column-gap:0;padding-inline:3px;}
+.defense-diagram.compact-holding .table-grid{gap:3px 1px;}
+.defense-diagram.compact-holding .played-chip{padding-inline:2px;}
+.defense-diagram.compact-holding .west{width:0;}
+.defense-diagram.compact-holding .west .seat-main{position:absolute;left:4px;top:30px;}
+}
+
+
+/* Sparse side holdings (up to 4 cards in the longest side suit): spread the board
+   across the full panel width - side hand at the outer edge, table centered,
+   your hand centered below - instead of bunching beside the table (Avi 20/11).
+   Long side hands keep the shifted-table geometry above so they fit at 320px. */
+.defense-diagram.compass.hand-east.spread,.defense-diagram.compass.hand-west.spread{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
+.defense-diagram.compass.spread .west{justify-content:flex-start;}
+.defense-diagram.compass.spread .east{justify-content:flex-end;}
+.defense-diagram.compass.hand-east.spread .south,.defense-diagram.compass.hand-west.spread .south{grid-column:1/-1;align-items:center;text-align:center;}
+.defense-diagram.compass.spread .south .seat-main{align-items:center;}
+.defense-diagram.compass.spread .south .hand{margin:8px auto 0;width:fit-content;}
+
+/* Symmetric sparse boards (Avi 21/11: "תרווח", "השולחן יהיה באמצע", "ה-Q של
+   הכרוז יותר ימינה"): the single-line side hand and the opposite seat spread
+   to the panel's outer edges (the spread rules above), the declarer's card
+   sits with its label at the seat, and the table square stays centered. The
+   vertical nudge (meant for tall hands) is dropped so the two sides sit level.
+   Multi-suit side hands keep the same edge spread. */
+.defense-diagram.compass.opp.hand-east .east,.defense-diagram.compass.opp.hand-west .west{transform:none;}
+/* A side hand wider than its equal-width track (e.g. one holding a 10) must
+   never slide under the table: it stays flush with the table and overflows
+   only toward the panel's outer padding, with the same mild spacing trim Avi
+   approved for long hands - card text size is never reduced. */
+.defense-diagram.compass.opp .west .seat-main,.defense-diagram.compass.opp .east .seat-main{flex-shrink:0;}
+@media(max-width:480px){
+ .defense-diagram.compass.opp .hand{word-spacing:-2px;letter-spacing:0;}
+ .defense-diagram.compass.opp .hand .suit{width:23px;}
+}
+.tchap { font-size:16px; font-weight:800; color:#5a6b75; margin:20px 6px 10px; }
+.trow-ch { margin-inline-start:16px; box-shadow:inset 3px 0 0 #0b5d3b, 0 2px 6px rgba(0,0,0,.07); }
+.tchap-sm { font-size:14px; font-weight:600; color:#5a6b75; margin-bottom:4px; }
+
+.chap-card { background:#e4f1e9; }
+
+.chap-group { background:#e4f1e9; border-radius:16px; padding:14px 14px 10px; margin:0 0 12px; box-shadow:0 2px 6px rgba(0,0,0,.07); cursor:pointer; }
+.chap-head { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; margin-bottom:8px; }
+.chap-head .name { flex:1; }
+.chap-head .pct { font-size:14px; color:#0b5d3b; }
+.chap-sub { margin-top:10px; margin-inline-start:14px; }
+.chap-sub .subtopic-row { margin:0 0 8px; box-shadow:inset 3px 0 0 #0b5d3b, 0 1px 4px rgba(0,0,0,.06); }
+
+.defense-diagram .played-multi{display:flex;gap:6px;align-items:center;justify-content:center;}
+.defense-diagram .played-multi .played{margin:0;}
+
+/* No-trick boards: reserve real rows for the two hands and each direction.
+   Do not float labels into an empty table group or shift the bottom holding. */
+.defense-diagram.compass.holding-only{
+ grid-template-columns:max-content minmax(12px,1fr) max-content;
+ grid-template-areas:'north north north' 'west center east' 'south south south';
+ row-gap:24px;column-gap:4px;padding:18px 12px 16px;min-height:0;
+}
+.defense-diagram.compass.holding-only .north,
+.defense-diagram.compass.holding-only .south{grid-column:1/-1;align-items:center;text-align:center;}
+.defense-diagram.compass.holding-only .west{justify-content:flex-start;transform:none;width:auto;}
+.defense-diagram.compass.holding-only .east{justify-content:flex-end;transform:none;}
+.defense-diagram.compass.holding-only .seat-main{position:static;flex-shrink:0;}
+.defense-diagram.compass.holding-only .south .hand{margin:8px auto 0;}
+.defense-diagram.compass.holding-only .scopenote{grid-column:1/-1;margin-top:0;}
+
+/* Neat holding-only board (Avi 26/11: "הציור לא יפה" - too much empty space, oversized suit symbols). Same cards, same font size for every hand, tighter rows. */
+.defense-diagram.compass.holding-only.neat{padding:8px 14px 10px;row-gap:6px;column-gap:10px;}
+.defense-diagram.neat .hand{font-size:22px;line-height:1.3;letter-spacing:0;}
+.defense-diagram.neat .hand .suit{font-size:20px;width:24px;}
+.defense-diagram.compass.holding-only.neat .south .hand{margin:2px auto 0;}
+.defense-diagram.compass.holding-only.neat .tv-title{margin-bottom:2px;}
+.defense-diagram.neat .direction{margin-bottom:2px;}
+.defense-diagram.compass.holding-only.neat .west,.defense-diagram.compass.holding-only.neat .east{align-items:flex-start;}
+.defense-diagram.compass.neat:not(.holding-only){padding:8px 10px 10px;row-gap:4px;min-height:0;}
+.defense-diagram.compass.neat:not(.holding-only) .south .hand{margin:2px auto 0;}
+
+/* Both side seats hold a hand: side hands share one row, the table with the played cards gets its own centred row below them, so nothing overlaps (Avi 28/11, "בלגן"). Card text size unchanged. */
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'north north' 'west east' 'center center' 'south south';column-gap:8px;row-gap:12px;}
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .west{justify-content:flex-start;transform:none;width:auto;}
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .east{justify-content:flex-end;transform:none;width:auto;}
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .west .seat-main,.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .east .seat-main{position:static;flex-shrink:0;}
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .center{align-self:center;justify-self:center;}
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .south{grid-column:1/-1;align-items:center;text-align:center;}
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .south .hand{margin:8px auto 0;width:fit-content;}
+.tableview.defense-diagram.compass.both-sides.both-sides.both-sides .table-grid{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);width:min(220px,100%);}
+@media(max-width:360px){
+ .tableview.defense-diagram.compass.both-sides.both-sides.both-sides .hand{word-spacing:-2px;letter-spacing:0;}
+ .tableview.defense-diagram.compass.both-sides.both-sides.both-sides .hand .suit{width:23px;}
+}
+
+/* Hidden-hands boards: the single visible side hand (dummy) sits beside the played-card table, on its real side, not above it (Avi 28/11). */
+.tableview.defense-diagram.compass.side-beside.side-beside.side-beside.hand-east{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'north north' 'center east' 'south south';align-items:center;}
+.tableview.defense-diagram.compass.side-beside.side-beside.side-beside.hand-west{grid-template-columns:auto minmax(0,1fr);grid-template-areas:'north north' 'west center' 'south south';align-items:center;}
+.tableview.defense-diagram.compass.side-beside.side-beside.side-beside .table-grid{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);width:min(170px,100%);}
+.tableview.defense-diagram.compass.side-beside.side-beside.side-beside .east .seat-main,.tableview.defense-diagram.compass.side-beside.side-beside.side-beside .west .seat-main{align-items:center;}

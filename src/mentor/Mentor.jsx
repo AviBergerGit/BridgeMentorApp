@@ -20,13 +20,23 @@ import AdminUsersScreen from './screens/AdminUsersScreen.jsx';
 import AdminConfirmScreen from './screens/AdminConfirmScreen.jsx';
 import AdminUserTopicsScreen from './screens/AdminUserTopicsScreen.jsx';
 import HomeScreen from './screens/HomeScreen.jsx';
-import { DefenseHomeScreen, DefenseSummaryScreen, DefenseQuestionScreen, DefenseFeedbackScreen, DefenseDoneScreen } from './screens/DefenseScreens.jsx';
-import { DEFENSE_QUESTIONS } from './data/g13-defense-nt-lead.js';
+import { DefenseChapterScreen, DefenseHomeScreen, DefenseSummaryScreen, DefenseQuestionScreen, DefenseFeedbackScreen, DefenseDoneScreen } from './screens/DefenseScreens.jsx';
+import { DEFENSE_QUESTIONS, DEFENSE_TOPICS } from './data/g13-defense-nt-lead.js';
 
 // Dev/preview deep links shared by the runtime hash handler and static renders
 // (window.instinctFile.initialRoute, used by the file renderer for screenshots).
+function normalizePreviewRoute(raw){
+  let h = decodeURIComponent(raw || "").replace(/^[#/]+/, "");
+  if(h.startsWith("?")) h = new URLSearchParams(h).get("route") || "";
+  return h.replace(/^[#/]+/, "");
+}
 function adminRoute(h){
-  if (h.startsWith("defq-")) { const di=DEFENSE_QUESTIONS.findIndex(x=>x.id===h.slice(5)); if(di>=0) return {screen:"def-q",di}; }
+  if(h === "def-signals") return {screen:"def-chap",defChap:"סימונים בהגנה"};
+  if(h === "def-present-summary") return {screen:"def-sum",defTid:"d8"};
+  if(h === "def-count-summary") return {screen:"def-sum",defTid:"d8"};
+  if(h === "def-pref-summary") return {screen:"def-sum",defTid:"d7"};
+  if(h.startsWith("deffb-")){const di=DEFENSE_QUESTIONS.findIndex(x=>x.id===h.slice(6));if(di>=0)return {screen:"def-fb",di,defTid:"d7",reviewFb:true};}
+  if (h.startsWith("defq-")) { const di=DEFENSE_QUESTIONS.findIndex(x=>x.id===h.slice(5)); if(di>=0) return {screen:"def-q",di,defTid:DEFENSE_QUESTIONS[di].topic}; }
   if (h.startsWith("q-")) {
     const qi = QUESTIONS.findIndex(x => x.id === h.slice(2));
     if (qi >= 0) return { screen: "question", qi };
@@ -64,7 +74,7 @@ export default function Mentor({ stats, setStats, recordAnswer, users, current, 
   const [expanded, setExpanded] = useState({g1:true});
   const EmptyTopics = () => <div className="card empty-topics"><h2>אין נושאים מאופשרים לתרגול</h2><p>אפשר נושא ראשי או תת־נושא בהגדרות כדי להתחיל. ההתקדמות הקודמת נשמרת.</p><button className="primary" onClick={() => setScreen("topic-settings")}>בחירת נושאים בהגדרות</button></div>;
   const [nameInput, setNameInput] = useState("");
-  const initRoute = adminRoute(((typeof window !== "undefined" && window.instinctFile && window.instinctFile.initialRoute) || "").replace(/^[#/]+/, ""));
+  const initRoute = adminRoute(normalizePreviewRoute((typeof window !== "undefined" && window.instinctFile && window.instinctFile.initialRoute) || ""));
   const [screen, setScreen] = useState(initRoute ? initRoute.screen : (current ? "home" : "players")); // home | topics | question | feedback | summary | stats | settings | topic-settings | done | error | admin-*
   const [order, setOrder] = useState(() => initRoute && initRoute.qi !== undefined ? [initRoute.qi] : QUESTIONS.map((_, i) => i));
   const [pos, setPos] = useState(0);
@@ -108,8 +118,7 @@ export default function Mentor({ stats, setStats, recordAnswer, users, current, 
     const initial = (window.instinctFile && window.instinctFile.initialRoute) || "";
     let h = initial || window.location.hash || "";
     try {
-      h = decodeURIComponent(h).replace(/^[#/]+/, "");
-      if (h.startsWith("?")) h = new URLSearchParams(h).get("route") || "";
+      h = normalizePreviewRoute(h);
       if (!h || h.startsWith("file-preview")) h = new URLSearchParams(window.location.search).get("route") || "";
     } catch (e) { h = ""; }
     if (!h) return;
@@ -118,7 +127,7 @@ export default function Mentor({ stats, setStats, recordAnswer, users, current, 
       // mirrors the main bank's q-<id> link). Sets the full ordered round at that position
       // so navigation onward works; no answers are recorded by opening the link.
       const i = DEFENSE_QUESTIONS.findIndex(x => x.id === h.slice(5));
-      if (i >= 0){ setDefTid(null); setDefOrder(DEFENSE_QUESTIONS.map((_, j) => j)); setDefPos(i); setDefSel(null); setDefFb(null); setScreen("def-q"); }
+      if (i >= 0){ const tid=DEFENSE_QUESTIONS[i].topic; const pool=DEFENSE_QUESTIONS.map((q,j)=>q.topic===tid?j:-1).filter(j=>j>=0); setDefTid(tid); setDefOrder(pool); setDefPos(pool.indexOf(i)); setDefSel(null); setDefFb(null); setScreen("def-q"); }
     } else if (h === "def-fb" || h === "def-fb-wrong"){
       const dq = DEFENSE_QUESTIONS[0];
       setDefOrder(DEFENSE_QUESTIONS.map((_, i) => i)); setDefPos(0);
@@ -140,21 +149,23 @@ export default function Mentor({ stats, setStats, recordAnswer, users, current, 
       // Demo / deep links for development previews of the admin screens.
       const r = adminRoute(h);
       if (r){ setAdminTestState(r.test || null); if (r.setupKey) setAdminSetupKey(r.setupKey); if (r.testUsers) setAdminTestUsers(r.testUsers); if (r.target) setAdminTarget(r.target); if (r.testDetail) setAdminTestDetail(r.testDetail); setScreen(r.screen); }
-    } else if (["defense","def-sum","def-q","def-done","topics","question","summary","stats","settings","topic-settings","done","error","home"].includes(h)){
+    } else if (["defense","def-chap","def-sum","def-q","def-done","topics","question","summary","stats","settings","topic-settings","done","error","home"].includes(h)){
       if (h === "question"){ setOrder(QUESTIONS.map((_, i) => i)); setPos(0); setSelected(null); }
       setScreen(h);
     }
   }, []);
 
   // Branch "תירגול הגנה": own question pool, never mixed into QUESTIONS (existing practice and stats unchanged).
-  const [defOrder, setDefOrder] = useState(() => DEFENSE_QUESTIONS.map((_, i) => i));
-  const [defPos, setDefPos] = useState(initRoute && initRoute.di !== undefined ? initRoute.di : 0);
+  const [defOrder, setDefOrder] = useState(() => DEFENSE_QUESTIONS.map((q, i) => !initRoute?.defTid || q.topic === initRoute.defTid ? i : -1).filter(i=>i>=0));
+  const [defPos, setDefPos] = useState(initRoute && initRoute.di !== undefined ? (initRoute.defTid ? DEFENSE_QUESTIONS.filter(q=>q.topic===initRoute.defTid).findIndex(q=>q.id===DEFENSE_QUESTIONS[initRoute.di].id) : initRoute.di) : 0);
   const [defSel, setDefSel] = useState(null);
-  const [defFb, setDefFb] = useState(null);
-  const [defTid, setDefTid] = useState(null);
+  const [defFb, setDefFb] = useState(initRoute?.reviewFb ? {sel:DEFENSE_QUESTIONS[initRoute.di].answer,ok:true} : null);
+  const [defTid, setDefTid] = useState(initRoute?.defTid || null);
+  const [defChap, setDefChap] = useState(initRoute?.defChap || null);
   const defOptions = useMemo(() => { const dq = DEFENSE_QUESTIONS[defOrder[defPos]]; return dq ? shuffle([dq.answer, ...dq.wrong]) : []; }, [defPos, defOrder]);
   function startDefense(tid){
-    const pool = DEFENSE_QUESTIONS.map((x, i) => (tid && x.topic !== tid) ? -1 : i).filter(i => i >= 0);
+    const inT = x => !tid || (typeof tid === "string" && tid.startsWith("ch:") ? (DEFENSE_TOPICS.find(tp => tp.id === x.topic) || {}).chapter === tid.slice(3) : x.topic === tid);
+    const pool = DEFENSE_QUESTIONS.map((x, i) => inT(x) ? i : -1).filter(i => i >= 0);
     const fresh = [], wrongFirst = [], rest = [];
     pool.forEach(i => { const a = stats.answered[DEFENSE_QUESTIONS[i].id]; if (!a) fresh.push(i); else if (a.correct) rest.push(i); else wrongFirst.push(i); });
     const order = [...shuffle(fresh), ...shuffle(wrongFirst), ...shuffle(rest)].slice(0, 10);
@@ -216,7 +227,7 @@ export default function Mentor({ stats, setStats, recordAnswer, users, current, 
     setPos(pos + 1); setSelected(null); setFb(null); setScreen("question");
   }
 
-  const ctx = { defOrder, defPos, defSel, setDefSel, defFb, defOptions, startDefense, checkDefense, nextDefense, defTid, setDefTid, stats, setStats, sync, storageStatus, users, current, selectUser, disabledTopics, setDisabledTopics, preferenceMessage, adminToken, setAdminToken, adminTarget, setAdminTarget, adminTestState, adminSetupKey, adminTestUsers, adminTestDetail, deletedNotice, clearDeletedNotice, enabled, activeQuestions, activeTopics, activeGroupQs, setEnabled, expanded, setExpanded, EmptyTopics, nameInput, setNameInput, screen, setScreen, order, setOrder, pos, setPos, selected, setSelected, fb, setFb, tid, setTid, grp, setGrp, backList, TopicRow, sumTid, setSumTid, curName, q, options, isPlay, uniqueAnswered, pct, startTopic, check, next };
+  const ctx = { defChap, setDefChap, defOrder, defPos, defSel, setDefSel, defFb, defOptions, startDefense, checkDefense, nextDefense, defTid, setDefTid, stats, setStats, sync, storageStatus, users, current, selectUser, disabledTopics, setDisabledTopics, preferenceMessage, adminToken, setAdminToken, adminTarget, setAdminTarget, adminTestState, adminSetupKey, adminTestUsers, adminTestDetail, deletedNotice, clearDeletedNotice, enabled, activeQuestions, activeTopics, activeGroupQs, setEnabled, expanded, setExpanded, EmptyTopics, nameInput, setNameInput, screen, setScreen, order, setOrder, pos, setPos, selected, setSelected, fb, setFb, tid, setTid, grp, setGrp, backList, TopicRow, sumTid, setSumTid, curName, q, options, isPlay, uniqueAnswered, pct, startTopic, check, next };
 
   return (
     <ErrorBoundary onHome={() => setScreen("topics")}>
@@ -225,6 +236,7 @@ export default function Mentor({ stats, setStats, recordAnswer, users, current, 
         {screen === "home" && <HomeScreen c={ctx}/>}
 
         {screen === "defense" && <DefenseHomeScreen c={ctx}/>}
+        {screen === "def-chap" && <DefenseChapterScreen c={ctx}/>}
         {screen === "def-sum" && <DefenseSummaryScreen c={ctx}/>}
         {screen === "def-q" && <DefenseQuestionScreen c={ctx}/>}
         {screen === "def-fb" && defFb && <DefenseFeedbackScreen c={ctx}/>}

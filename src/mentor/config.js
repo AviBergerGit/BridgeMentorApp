@@ -1,5 +1,5 @@
 export const EMAIL = "bridgetrainergame@gmail.com";
-export const VERSION = "1.4.1";
+export const VERSION = "1.4.3";
 
 // Cloud sync backend (Supabase project "bridge-mentor", owned by Avi)
 export const SUPABASE_URL = "https://lqzvhznetlzesimlcqua.supabase.co";

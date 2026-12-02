@@ -13,7 +13,7 @@ export default function FeedbackScreen({ c }) {
             <div className="ansrow"><span>{isPlay ? "המהלך שלך:" : "ההכרזה שלך:"}</span> {isPlay ? <TokenText t={fb.bid}/> : <Bid b={fb.bid}/>}</div>
             {!fb.ok && <div className="ansrow"><span>התשובה הנכונה:</span> {isPlay ? <TokenText t={q.answer}/> : <Bid b={q.answer}/>}</div>}
             <h2>הסבר</h2>
-            <div className="expl">{isPlay ? <><TokenText t={q.answer}/> · <TokenText t={q.expl}/></> : <><Bid b={q.answer}/> · {q.expl}</>}</div>
+            <div className="expl">{isPlay ? <><TokenText t={q.answer}/> · <TokenText t={q.expl}/></> : <><Bid b={q.answer}/> · <TokenText t={q.expl}/></>}</div>
           </div>
           <button className="primary" onClick={next}>{pos + 1 >= order.length ? "סיום הסיבוב" : "שאלה הבאה"}</button>
           <button className="secondary" onClick={() => { setSumTid(q.topic); setScreen("summary"); }}>תקציר הנושא</button>

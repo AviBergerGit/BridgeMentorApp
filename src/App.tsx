@@ -34,10 +34,10 @@ export function App() {
     try {
         const w = (globalThis as any).window;
         route = decodeURIComponent(w?.instinctFile?.initialRoute || w?.location?.hash || "").replace(/^[#/]+/, "");
-        if (route.startsWith("?")) route = new URLSearchParams(route).get("route") || "";
+        if (route.startsWith("?")) route = (new URLSearchParams(route).get("route") || "").replace(/^[#/]+/, "");
         if (!route || route.startsWith("file-preview")) route = new URLSearchParams(w?.location?.search || "").get("route") || "";
     } catch { /* no route */ }
-    if (route.startsWith("q-") || route.startsWith("defq-")) return <div className="bm-host"><div className="bm-strip" aria-hidden="true" /><Mentor stats={EMPTY_USER} users={{}} current={null} setStats={() => {}} recordAnswer={() => {}} selectUser={() => {}} /></div>;
+    if (route.startsWith("q-") || route.startsWith("defq-") || route.startsWith("deffb-") || route === "def-signals" || route === "def-pref-summary" || route === "def-count-summary" || route === "def-present-summary") return <div className="bm-host"><div className="bm-strip" aria-hidden="true" /><Mentor stats={EMPTY_USER} users={{}} current={null} setStats={() => {}} recordAnswer={() => {}} selectUser={() => {}} /></div>;
     return <LiveApp />;
 }
 function LiveApp() {
