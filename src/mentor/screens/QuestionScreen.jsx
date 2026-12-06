@@ -1,7 +1,7 @@
 import React from 'react';
 import { Bid } from '../components/Bid.jsx';
 import { HandView } from '../components/HandView.jsx';
-import { TokenText } from '../components/TokenText.jsx';
+import { TokenText, colorSuits } from '../components/TokenText.jsx';
 import { ChoicePad } from '../components/ChoicePad.jsx';
 import { DummyCard } from '../components/DummyCard.jsx';
 import { Auction, compassCalls } from '../components/Auction.jsx';
@@ -17,7 +17,7 @@ export default function QuestionScreen({ c }) {
   const auctionNote = Object.prototype.hasOwnProperty.call(AUCTION_NOTES, q.id) ? AUCTION_NOTES[q.id] : q.ctx;
   return (
       <>
-        <div className="header"><div className="navbar"><span className="back" onClick={backList}>→</span><h1 className="tname">{curName}</h1><span className="counter">שאלה {pos + 1} מתוך {order.length}</span><button className="tsum" onClick={() => { setSumTid(q.topic); setScreen("summary"); }}>תקציר</button></div></div>
+        <div className="header"><div className="navbar"><span className="back" onClick={backList}>→</span><h1 className="tname">{colorSuits(curName)}</h1><span className="counter">שאלה {pos + 1} מתוך {order.length}</span><button className="tsum" onClick={() => { setSumTid(q.topic); setScreen("summary"); }}>תקציר</button></div></div>
         <div className="content scroll">
           {isPlay && (q.dummy || q.dummyfrag) ? (
           <div className="tableview">

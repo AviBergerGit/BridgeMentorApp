@@ -19,6 +19,7 @@ export default function HomeScreen({ c }) {
           })()}
           <button className="bigbtn" onClick={() => { setGrp(null); setScreen("topics"); }}><span className="em">▶️</span><span>תירגול שחקני תחרות<small>נושאים ממוקדים ותקצירי תיאוריה</small></span></button>
           <button className="bigbtn" onClick={() => setScreen("defense")}><span className="em">🛡️</span><span>תירגול הגנה<small>הובלות, סימונים ותקצירים</small></span></button>
+          <button className="bigbtn" onClick={() => { setGrp("g14"); setScreen("group"); }}><span className="em">2♣</span><span>פתיחות 2 קלאב חזק<small>תרגילים ותקציר</small></span></button>
           <button className="bigbtn" onClick={() => setScreen("settings")}><span className="em">⚙️</span><span>הגדרות<small>נושאי תרגול, גרסה ויצירת קשר</small></span></button>
         </div>
         <div className="foot">גרסה {VERSION} · Developed by Avi Berger</div>

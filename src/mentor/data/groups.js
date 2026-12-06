@@ -10,4 +10,5 @@ export const GROUPS = [{ id:"g1", icon:"🏆", name:"המכרז התחרותי",
  { id:"g9", icon:"6♥", name:"סלאמים", topics:["t39","t40","t41","t42"] },
  { id:"g10", icon:"🧩", name:"בעיות הכרזה", topics:["t43","t44","t45","t46","t54","t55"] },
  { id:"g11", icon:"🎴", name:"משחק היד", topics:["t47","t48","t49"] },
- { id:"g12", icon:"🛡️", name:"משחק ההגנה", topics:["t50","t51","t52"] }];
+ { id:"g12", icon:"🛡️", name:"משחק ההגנה", topics:["t50","t51","t52"] },
+ { id:"g14", icon:"2♣", name:"פתיחות 2 קלאב חזק", topics:["t57","t58","t59","t60","t61","t62","t63","t64"] }];

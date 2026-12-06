@@ -9,7 +9,7 @@ const CARD = '(?:' + RANK + SUIT + '|' + SUIT + RANK + ')';
 const CARD_RUN = new RegExp('(' + CARD + '(?:\\s+' + CARD + ')*)', 'g');
 const CARD_START = new RegExp('^' + CARD);
 
-function colorSuits(text) {
+export function colorSuits(text) {
   return String(text).split(/([♥♦])/g).map((p, i) =>
     (p === '♥' || p === '♦') ? <span key={i} className="red">{p}</span> : p);
 }

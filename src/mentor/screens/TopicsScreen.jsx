@@ -10,7 +10,7 @@ export default function TopicsScreen({ c }) {
         <div className="content">
           <div className="practice-selection"><span>{activeTopics.length} מתוך {TOPICS.length} תתי־נושאים מאופשרים</span><button className="text-control" onClick={() => setScreen("topic-settings")}>שינוי בהגדרות</button></div>
           {!activeTopics.length && <EmptyTopics/>}
-          {GROUPS.filter(g => g.topics.some(enabled)).map(g => {
+          {GROUPS.filter(g => g.id !== "g14" && g.topics.some(enabled)).map(g => {
             const qs = activeGroupQs(g);
             const done = qs.filter(x => stats.answered[x.id]).length;
             const ok = qs.filter(x => stats.answered[x.id] && stats.answered[x.id].correct).length;

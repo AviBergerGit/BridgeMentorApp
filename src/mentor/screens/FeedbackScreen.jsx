@@ -1,12 +1,12 @@
 import React from 'react';
 import { Bid } from '../components/Bid.jsx';
-import { TokenText } from '../components/TokenText.jsx';
+import { TokenText, colorSuits } from '../components/TokenText.jsx';
 
 export default function FeedbackScreen({ c }) {
   const { setScreen, order, pos, fb, backList, setSumTid, curName, q, isPlay, next } = c;
   return (
       <>
-        <div className="header"><div className="navbar"><span className="back" onClick={backList}>→</span><h1 className="tname">{curName}</h1><span className="counter">שאלה {pos + 1} מתוך {order.length}</span></div></div>
+        <div className="header"><div className="navbar"><span className="back" onClick={backList}>→</span><h1 className="tname">{colorSuits(curName)}</h1><span className="counter">שאלה {pos + 1} מתוך {order.length}</span></div></div>
         <div className="content scroll">
           <div className={fb.ok ? "banner-ok" : "banner-bad"}>{fb.ok ? "נכון! ✔" : "לא נכון ✖"}</div>
           <div className="card">

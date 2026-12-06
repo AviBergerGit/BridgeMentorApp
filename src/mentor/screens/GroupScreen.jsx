@@ -5,7 +5,7 @@ export default function GroupScreen({ c }) {
   const { enabled, activeGroupQs, EmptyTopics, setScreen, grp, setGrp, TopicRow, startTopic } = c;
   return (
       <>
-        <div className="header"><div className="navbar"><span className="back" onClick={() => { setGrp(null); setScreen("topics"); }}>→</span><h1>{groupOf(grp).name}</h1></div></div>
+        <div className="header"><div className="navbar"><span className="back" onClick={() => { const top = grp === "g14"; setGrp(null); setScreen(top ? "home" : "topics"); }}>→</span><h1>{groupOf(grp).name}</h1></div></div>
         <div className="content">
           {groupOf(grp).topics.filter(enabled).map(id => <TopicRow key={id} t={topicOf(id)}/>)}
           {activeGroupQs(groupOf(grp)).length === 0 ? <EmptyTopics/> : <div className="topicrow" onClick={() => startTopic(grp)}>

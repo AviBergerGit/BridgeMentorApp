@@ -4,6 +4,7 @@ import { shuffle } from './lib/helpers.js';
 import { QUESTIONS, TOPICS, PLAY_TOPICS, topicOf, groupOf, qsOfGroup, qsOf } from './data/index.js';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { SegBar } from './components/SegBar.jsx';
+import { colorSuits } from './components/TokenText.jsx';
 import { ErrorScreen } from './components/ErrorScreen.jsx';
 import TopicSettingsScreen from './screens/TopicSettingsScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
@@ -61,6 +62,8 @@ function adminRoute(h){
 
   if (h === "settings") return { screen: "settings" };
   if (h === "group-demo") return { screen: "group", grp: "g1" };
+  if (h === "home-demo") return { screen: "home" };
+  if (h === "group-g14") return { screen: "group", grp: "g14" };
   if (h === "topics-demo") return { screen: "topics" };
   return null;
 }
@@ -90,8 +93,8 @@ export default function Mentor({ stats, setStats, recordAnswer, users, current, 
     const wrong = done - ok;
     return (
       <div className="topicrow trow" onClick={() => startTopic(t.id)}>
-        <span className="em">{t.icon}</span>
-        <span className="name">{t.name}</span>
+        <span className="em">{colorSuits(t.icon)}</span>
+        <span className="name">{colorSuits(t.name)}</span>
         <span className="tsub">{qs.length} {qs.length === 1 ? "שאלה" : "שאלות"}</span>
         <button className="tsum" onClick={e => { e.stopPropagation(); setSumTid(t.id); setScreen("summary"); }}>תקציר</button>
         <span className="pct">{Math.round(100 * done / qs.length)}%</span>
